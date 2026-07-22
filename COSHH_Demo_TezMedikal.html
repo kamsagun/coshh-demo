@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSHH Risk Değerlendirme Aracı — Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f0f4f8;color:#1a2332;font-size:15px}
+/* ── Dropdown (body'e ekleniyor) ── */
+#dropdown{position:fixed;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;max-height:240px;overflow-y:auto;z-index:999999;box-shadow:0 8px 32px rgba(0,0,0,.18);display:none}
+.dd-item{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;gap:12px}
+.dd-item:last-child{border-bottom:none}
+.dd-item:hover{background:#f8fafc}
+.dd-name{font-size:13px;font-weight:500}
+.dd-cas{font-size:11px;color:#94a3b8;margin-top:1px}
+.dd-grp{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.gA{background:#dcfce7;color:#166534}.gB{background:#dbeafe;color:#1e40af}
+.gC{background:#fef9c3;color:#854d0e}.gD{background:#f1f5f9;color:#475569}
+.gE{background:#fee2e2;color:#991b1b}
+.dd-empty{padding:14px;text-align:center;color:#94a3b8;font-size:13px}
+/* ── Layout ── */
+.hdr{background:#1a3a5c;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.hdr-title{font-size:16px;font-weight:600}.hdr-sub{font-size:12px;opacity:.65;margin-top:1px}
+.hdr-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font-size:12px}
+.wrap{max-width:960px;margin:0 auto;padding:16px 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:660px){.grid{grid-template-columns:1fr}}
+/* ── Kart ── */
+.kart{background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:14px}
+.kart-bas{padding:10px 16px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;border-radius:12px 12px 0 0}
+.kart-ici{padding:14px 16px}
+/* ── Form ── */
+.alan{margin-bottom:12px}
+.alan:last-child{margin-bottom:0}
+.alan label{display:block;font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.alan input:not([type=checkbox]):not([type=radio]),
+.alan select,
+.alan textarea{width:100%;padding:8px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1a2332;background:#fff;font-family:inherit}
+.alan input:not([type=checkbox]):not([type=radio]):focus,
+.alan select:focus,.alan textarea:focus{outline:none;border-color:#1a3a5c;box-shadow:0 0 0 3px rgba(26,58,92,.1)}
+.alan select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+.alan textarea{resize:vertical;min-height:66px}
+/* ── Arama kutusu ── */
+.arama-wrap{position:relative}
+.arama-ikon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none}
+.arama-input{width:100%;padding:9px 12px 9px 34px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;color:#1a2332;background:#fff;font-family:inherit}
+.arama-input:focus{outline:none;border-color:#1a3a5c;box-shadow:0 0 0 3px rgba(26,58,92,.1)}
+/* ── Otomatik alanlar ── */
+.oto-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.oto-pill{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px}
+.oto-pill .k{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.oto-pill .v{font-size:13px;font-weight:500}
+.h-kutu{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 11px;font-size:12px;color:#475569;line-height:1.6;word-break:break-word;margin-bottom:8px}
+/* ── Dış linkler ── */
+.link-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dis-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;color:#fff;cursor:pointer;border:none;text-decoration:none}
+.l-icsc-en{background:#0369a1}.l-icsc-tr{background:#1d4ed8}.l-sds{background:#7c3aed}.l-echa{background:#0f766e}
+/* ── GHS piktogramlar ── */
+.ghs-baslik{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.ghs-satir{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ghs-el{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.15;transition:opacity .2s}
+.ghs-el.ak{opacity:1}
+.ghs-ad{font-size:9px;color:#475569;text-align:center;max-width:56px;font-weight:500}
+/* ── KKD ── */
+.kkd-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}
+.kkd-el{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 7px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;cursor:pointer}
+.kkd-el input[type=checkbox]{width:15px;height:15px;cursor:pointer;flex-shrink:0;accent-color:#1a3a5c}
+/* ── Sonuç ── */
+.sonuc-grid{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.sonuc-el{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 11px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer}
+.sonuc-el input[type=radio]{width:15px;height:15px;cursor:pointer;flex-shrink:0;accent-color:#1a3a5c}
+.sv{background:#f0fdf4;border-color:#86efac}.ss{background:#fffbeb;border-color:#fde68a}.sy{background:#fef2f2;border-color:#fca5a5}
+/* ── Butonlar ── */
+.btn-hesapla{width:100%;padding:11px;background:#1a3a5c;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+.btn-hesapla:hover{background:#0f2640}
+.btn-yazdir{width:100%;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#64748b;cursor:pointer;margin-top:6px}
+.btn-yazdir:hover{background:#f8fafc}
+/* ── Sonuç paneli ── */
+.bos{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;color:#94a3b8;text-align:center;gap:10px;padding:32px}
+.bant-kutu{border-radius:10px;padding:20px;text-align:center;margin-bottom:14px;border:2px solid transparent}
+.bant-sayi{font-size:60px;font-weight:700;line-height:1}
+.bant-etiket{font-size:14px;font-weight:600;margin-top:6px}
+.bant-meta{font-size:12px;opacity:.75;margin-top:4px}
+.deri-uyari{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:9px 12px;font-size:12px;color:#9a3412;margin-bottom:12px;line-height:1.5;display:none}
+.kontrol-kutu{border-left:3px solid #1a3a5c;background:#f8fafc;padding:9px 12px;font-size:13px;line-height:1.7;border-radius:0 8px 8px 0;margin-bottom:14px}
+.oel-tablo{width:100%;border-collapse:collapse;font-size:12px}
+.oel-tablo th{padding:5px 9px;background:#f8fafc;font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;text-align:left}
+.oel-tablo td{padding:6px 9px;border-bottom:1px solid #f1f5f9;color:#1a2332}
+.oel-tablo td:last-child{text-align:right;font-weight:500}
+.bolum-baslik{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 5px;border-left:3px solid #1a3a5c;padding-left:6px}
+/* ── Footer ── */
+.alt-bilgi{max-width:960px;margin:0 auto;padding:10px 20px 20px;text-align:center;font-size:11px;color:#94a3b8}
+/* ── PRINT ── */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff}
+  .hdr,.form-col,.alt-bilgi,#dropdown{display:none!important}
+  .grid{grid-template-columns:1fr}
+  .bos{display:none!important}
+  .sonuc-col .kart{border:1px solid #ccc}
+}
+
+/* ── PRINT DOKÜMANI ─────────────────────────────────────── */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff;margin:0}
+  .hdr,.wrap,#dropdown{display:none!important}
+  .pd-doc{display:block!important}
+}
+.pd-doc{display:none;font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#000;padding:12mm 14mm}
+.pd-hdr{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:8px;border-bottom:2.5px solid #1a3a5c;margin-bottom:10px}
+.pd-logo{font-size:13pt;font-weight:700;color:#1a3a5c}
+.pd-logo small{display:block;font-size:8.5pt;font-weight:400;color:#64748b;margin-top:2px}
+.pd-meta{text-align:right;font-size:8.5pt;color:#64748b;line-height:1.7}
+.pd-meta b{color:#1a2332}
+.pd-title{text-align:center;font-size:12pt;font-weight:700;color:#1a3a5c;letter-spacing:.5px;text-transform:uppercase;margin:8px 0 10px}
+.pd-info{border:1px solid #cbd5e1;border-radius:5px;overflow:hidden;margin-bottom:10px}
+.pd-info table{width:100%;border-collapse:collapse;font-size:9pt}
+.pd-info td{padding:5px 9px;border-bottom:1px solid #f1f5f9}
+.pd-info tr:last-child td{border-bottom:none}
+.pd-info .k{color:#64748b;width:26%;font-weight:600;white-space:nowrap}
+.pd-sec{font-size:8.5pt;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.5px;padding:3px 0 3px 7px;border-left:3px solid #1a3a5c;margin:10px 0 5px}
+.pd-tbl{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:8px}
+.pd-tbl th{background:#1a3a5c;color:#fff;padding:5px 8px;text-align:left;font-weight:500;font-size:8.5pt}
+.pd-tbl td{padding:5px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.pd-tbl tr:nth-child(even) td{background:#f8fafc}
+.pd-ghs{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:8px}
+.pd-ghs-el{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pd-ghs-ad{font-size:7.5pt;color:#475569;text-align:center;max-width:54px}
+.pd-band{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:6px;border:1.5px solid;margin-bottom:8px}
+.pd-band-n{font-size:30pt;font-weight:700;line-height:1;width:48px;text-align:center;flex-shrink:0}
+.pd-band-t .l1{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pd-band-t .l2{font-size:10pt;font-weight:600;margin-top:2px}
+.pd-band-t .l3{font-size:8pt;color:#475569;margin-top:2px}
+.pd-ctrl{border-left:3px solid #1a3a5c;background:#f8fafc;padding:6px 10px;font-size:9pt;line-height:1.6;border-radius:0 4px 4px 0;margin-bottom:8px}
+.pd-swarn{border:1px solid #fed7aa;background:#fff7ed;border-radius:4px;padding:6px 10px;font-size:9pt;margin-bottom:8px;display:none}
+.pd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.pd-box{border:1px solid #e2e8f0;border-radius:4px;padding:7px 10px;font-size:9pt}
+.pd-box .k{font-size:8pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.pd-box .v{font-size:9pt;color:#1a2332;line-height:1.5;white-space:pre-line}
+.pd-kkd{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.pd-kkd-pill{background:#1a3a5c;color:#fff;font-size:8pt;padding:2px 8px;border-radius:10px}
+.pd-sonuc{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:6px;border:1.5px solid;margin-bottom:8px}
+.pd-sonuc-n{font-size:16pt;font-weight:700;width:34px;text-align:center;flex-shrink:0}
+.pd-sonuc-t .l1{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.pd-sonuc-t .l2{font-size:9pt;font-weight:600;margin-top:2px}
+.pd-imza{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0}
+.pd-imza-box{border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;page-break-inside:avoid}
+.pd-imza-box .t{font-size:8pt;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;display:block}
+.pd-line{border-bottom:1px solid #94a3b8;margin:18px 0 3px;height:0}
+.pd-line-lbl{font-size:8pt;color:#64748b;display:block}
+.pd-foot{margin-top:10px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:7.5pt;color:#94a3b8;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- Dropdown body'e ekleniyor — kart içinde değil -->
+<div id="dropdown"></div>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-title">⚗ COSHH Değerlendirme Aracı</div>
+    <div class="hdr-sub">Tehlikeli Madde Kontrol Bant Belirleme Sistemi — Türkiye</div>
+  </div>
+  <div style="text-align:right">
+    <div class="hdr-badge">Demo | <strong>100 Kimyasal</strong></div>
+    <div style="font-size:11px;color:rgba(255,255,255,.55);margin-top:4px">Tez Medikal OSGB için hazırlanan özel demo sürümüdür</div>
+  </div>
+</div>
+
+<!-- Belge Bilgileri -->
+<div class="wrap" style="padding-bottom:0">
+  <div class="kart">
+    <div class="kart-bas">📄 Belge Bilgileri <span style="font-weight:400;font-size:10px;color:#b45309;margin-left:4px">— PDF'den önce doldurun</span></div>
+    <div class="kart-ici" style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+      <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9;border-right:1px solid #f1f5f9"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">FİRMA / TESİS ADI</div><input id="bFirma" type="text" style="width:100%;border:none;outline:none;font-size:13px;background:transparent" placeholder="Firma adı"></div>
+      <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">BELGE NO</div><input id="bBelgeNo" type="text" style="width:100%;border:none;outline:none;font-size:13px;background:transparent" placeholder="COSHH-2024-001"></div>
+      <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9;border-right:1px solid #f1f5f9"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">ÜNİTE / LOKASYON</div><input id="bUnite" type="text" style="width:100%;border:none;outline:none;font-size:13px;background:transparent" placeholder="Üretim Hattı 3"></div>
+      <div style="padding:9px 12px;border-bottom:1px solid #f1f5f9"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">PROSES / İŞ TANIMI</div><input id="bProses" type="text" style="width:100%;border:none;outline:none;font-size:13px;background:transparent" placeholder="Yüzey temizleme"></div>
+      <div style="padding:9px 12px;border-right:1px solid #f1f5f9"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">DEĞERLENDİREN</div><input id="bKisi" type="text" style="width:100%;border:none;outline:none;font-size:13px;background:transparent" placeholder="Ad Soyad"></div>
+      <div style="padding:9px 12px"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">UNVAN / OSGB</div><input id="bUnvan" type="text" style="width:100%;border:none;outline:none;font-size:13px;background:transparent" placeholder="İSG Uzmanı (B)"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #f1f5f9">
+      <div style="padding:9px 12px;border-right:1px solid #f1f5f9"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">DEĞERLENDİRME TARİHİ</div><input id="bTarih" type="date" style="width:100%;border:none;outline:none;font-size:13px;background:transparent"></div>
+      <div style="padding:9px 12px"><div style="font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:3px">GÖZDEN GEÇİRME TARİHİ</div><input id="bRevTarih" type="date" style="width:100%;border:none;outline:none;font-size:13px;background:transparent"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- ── SOL SÜTUN ── -->
+    <div class="form-col">
+
+      <!-- Kimyasal Seçimi -->
+      <div class="kart">
+        <div class="kart-bas">🔵 Kimyasal Seçimi</div>
+        <div class="kart-ici">
+          <div class="alan">
+            <label>Kimyasal adı veya CAS numarası</label>
+            <div class="arama-wrap">
+              <svg class="arama-ikon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input class="arama-input" id="aramaInput" placeholder="Örn: aseton, toluen, 67-64-1…" autocomplete="off">
+            </div>
+          </div>
+          <div id="otoAlanlar" style="display:none">
+            <div class="oto-grid">
+              <div class="oto-pill"><div class="k">CAS No</div><div class="v" id="oCas">—</div></div>
+              <div class="oto-pill"><div class="k">Fiziksel Hal</div><div class="v" id="oHal">—</div></div>
+              <div class="oto-pill"><div class="k">Tehlike Grubu</div><div class="v dd-grp" id="oGrp">—</div></div>
+              <div class="oto-pill"><div class="k">Uçuculuk / Tozluluk</div><div class="v" id="oUcuc">—</div></div>
+            </div>
+            <div class="alan"><label>GHS H Kodları</label><div class="h-kutu" id="oHkod">—</div></div>
+            <div class="ghs-baslik">GHS Uyarı Piktogramları</div>
+            <div class="ghs-satir" id="ghsSatir"></div>
+            <div class="link-row" id="linkSatir" style="display:none">
+              <button type="button" class="dis-btn l-icsc-en" id="lEN">🔗 ICSC (EN)</button>
+              <button type="button" class="dis-btn l-icsc-tr" id="lTR">🔗 ICSC (TR)</button>
+              <button type="button" class="dis-btn l-sds" id="lSDS">🔍 SDS Ara</button>
+              <button type="button" class="dis-btn l-echa" id="lECHA">🇪🇺 ECHA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kullanım Koşulları -->
+      <div class="kart">
+        <div class="kart-bas">🟡 Kullanım Koşulları</div>
+        <div class="kart-ici">
+          <div class="alan"><label>Kullanım Ölçeği *</label>
+            <select id="sKullanim"><option value="">— Seçiniz —</option><option value="Küçük">Küçük — &lt;1 kg veya &lt;1 lt/gün</option><option value="Orta">Orta — 1–100 kg veya 1–100 lt/gün</option><option value="Büyük">Büyük — &gt;100 kg veya &gt;100 lt/gün</option></select></div>
+          <div class="alan"><label>Maruziyet Yolu</label>
+            <select id="sMarYol"><option value="">— Seçiniz —</option><option>Solunum</option><option>Deri teması</option><option>Solunum + Deri</option><option>Göz sıçraması</option></select></div>
+          <div class="alan"><label>Maruziyet Sıklığı</label>
+            <select id="sSiklik"><option value="">— Seçiniz —</option><option>Nadir (&lt;1 gün/hafta)</option><option>Arasıra (1–2 gün/hafta)</option><option>Sık (3–4 gün/hafta)</option><option>Sürekli (her gün)</option></select></div>
+          <div class="alan"><label>Maruziyet Süresi</label>
+            <select id="sSure"><option value="">— Seçiniz —</option><option>&lt;1 saat/gün</option><option>1–4 saat/gün</option><option>&gt;4 saat/gün</option></select></div>
+          <div class="alan"><label>İşlem Sıcaklığı (°C)</label>
+            <input type="number" id="sSicak" placeholder="20"></div>
+        </div>
+      </div>
+
+      <!-- Risk ve Kontrol -->
+      <div class="kart">
+        <div class="kart-bas">🔵 Risk ve Kontrol Bilgileri</div>
+        <div class="kart-ici">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="alan"><label>Tedarikçi Adı</label><input type="text" id="rTedarikci" placeholder="Temin ettiğiniz firma"></div>
+            <div class="alan"><label>SDS Referans / Tarihi</label><input type="text" id="rSds" placeholder="SDS-2024-001"></div>
+          </div>
+          <div class="alan"><label>Risk Altındaki Kişiler</label><input type="text" id="rKisiler" placeholder="Örn: 5 üretim personeli, temizlik görevlisi"></div>
+          <div class="alan">
+            <label>Mevcut Kontrol Önlemleri</label>
+            <div class="kkd-grid">
+              <label class="kkd-el"><input type="checkbox" id="mk1"> Genel havalandırma</label>
+              <label class="kkd-el"><input type="checkbox" id="mk2"> Yerel egzoz havalandırması (LEV)</label>
+              <label class="kkd-el"><input type="checkbox" id="mk3"> Tam kapalı sistem / proses</label>
+              <label class="kkd-el"><input type="checkbox" id="mk4"> Kısmi kapalı sistem</label>
+              <label class="kkd-el"><input type="checkbox" id="mk5"> Uzaktan kumanda / otomasyon</label>
+              <label class="kkd-el"><input type="checkbox" id="mk6"> Islak yöntem (toz bastırma)</label>
+              <label class="kkd-el"><input type="checkbox" id="mk7"> Eğitim ve iş talimatları</label>
+              <label class="kkd-el"><input type="checkbox" id="mk8"> Düzenli bakım programı</label>
+              <label class="kkd-el"><input type="checkbox" id="mk9"> İşaretleme / etiketleme</label>
+              <label class="kkd-el"><input type="checkbox" id="mk10"> Sınırlı erişim / çalışma izni</label>
+              <label class="kkd-el"><input type="checkbox" id="mk11"> Periyodik ortam ölçümü</label>
+              <label class="kkd-el"><input type="checkbox" id="mk12"> Mevcut kontrol yok</label>
+            </div>
+            <input type="text" id="mkNot" placeholder="Ek açıklama (isteğe bağlı)" style="margin-top:6px">
+          </div>
+          <div class="alan">
+            <label>Kişisel Koruyucu Donanım (KKD)</label>
+            <div class="kkd-grid">
+              <label class="kkd-el"><input type="checkbox" id="k1"> El koruyucu (Eldiven)</label>
+              <label class="kkd-el"><input type="checkbox" id="k2"> Koruyucu gözlük</label>
+              <label class="kkd-el"><input type="checkbox" id="k3"> Yüz siperi</label>
+              <label class="kkd-el"><input type="checkbox" id="k4"> Yarım yüz maskesi</label>
+              <label class="kkd-el"><input type="checkbox" id="k5"> Tam yüz maskesi / SCBA</label>
+              <label class="kkd-el"><input type="checkbox" id="k6"> Koruyucu kıyafet</label>
+              <label class="kkd-el"><input type="checkbox" id="k7"> Koruyucu ayakkabı</label>
+              <label class="kkd-el"><input type="checkbox" id="k8"> KKD gerekmez</label>
+            </div>
+            <input type="text" id="kkdNot" placeholder="KKD spesifikasyonu / konumu" style="margin-top:6px">
+          </div>
+          <div class="alan">
+            <label>İlk Yardım Önlemleri
+              <button type="button" id="btnOtoIlkY" style="float:right;font-size:10px;font-weight:600;color:#1a3a5c;background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0">✨ H Koduna Göre Öner</button>
+            </label>
+            <textarea id="rIlkY" placeholder="SDS Bölüm 4 — solunursa, deri/göz temasında yapılacaklar. Kimyasal seçtikten sonra sağ üstteki butona basarak otomatik öneri alabilirsiniz."></textarea>
+          </div>
+          <div class="alan">
+            <label>Döküntü / Acil Durum Prosedürü
+              <button type="button" id="btnOtoDokuntu" style="float:right;font-size:10px;font-weight:600;color:#1a3a5c;background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0">✨ H Koduna Göre Öner</button>
+            </label>
+            <textarea id="rDokuntu" placeholder="SDS Bölüm 6 — döküntü ve acil müdahale. Kimyasal seçtikten sonra sağ üstteki butona basarak otomatik öneri alabilirsiniz."></textarea>
+          </div>
+          <div class="alan"><label>Sağlık Gözetimi</label>
+            <select id="rSaglik"><option value="">— Seçiniz —</option><option>Gerekli değil</option><option>Yıllık periyodik sağlık muayenesi</option><option>Periyodik solunum fonksiyon testi (spirometri)</option><option>Biyolojik izleme (idrar/kan)</option><option>Deri ve solunum muayenesi</option></select></div>
+          <div class="alan">
+            <label>Değerlendirme Sonucu</label>
+            <div class="sonuc-grid">
+              <label class="sonuc-el sv"><input type="radio" name="sonuc" value="Yeterli"> ✅ <strong>Yeterli</strong> — Mevcut kontroller yeterli</label>
+              <label class="sonuc-el ss"><input type="radio" name="sonuc" value="Şartlı Yeterli"> ⚠️ <strong>Şartlı Yeterli</strong> — Ek önlem gerekli</label>
+              <label class="sonuc-el sy"><input type="radio" name="sonuc" value="Yetersiz"> ❌ <strong>Yetersiz</strong> — Kullanım durdurulmalı</label>
+            </div>
+          </div>
+          <button class="btn-hesapla" id="btnHesap">Bant Hesapla</button>
+          <button class="btn-yazdir" id="btnYazdir">🖨 Değerlendirmeyi Yazdır / PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SAĞ SÜTUN ── -->
+    <div class="sonuc-col">
+      <div class="kart">
+        <div class="kart-bas">🟢 Değerlendirme Sonucu</div>
+        <div class="kart-ici">
+          <div class="bos" id="bosEkran">
+            <div style="font-size:36px;opacity:.3">⚗️</div>
+            <div style="font-size:13px;max-width:200px;line-height:1.6">Kimyasal seçin, kullanım ölçeğini belirleyin ve <strong>Bant Hesapla</strong>'ya tıklayın.</div>
+          </div>
+          <div id="sonucAlani" style="display:none">
+            <div class="bant-kutu" id="bantKutu">
+              <div class="bant-sayi" id="bantSayi">—</div>
+              <div class="bant-etiket" id="bantEtiket">—</div>
+              <div class="bant-meta" id="bantMeta">—</div>
+            </div>
+            <div class="deri-uyari" id="deriUyari">
+              ⚠️ <strong>Deri Yoluyla Emilim (Deri Notu):</strong> Yönetmelik Ek-1'de "Deri" notu bulunmaktadır. Madde deri ve mukoza yoluyla emilerek sistemik toksik etki gösterebilir. Cilt temasını önlemek için uygun KKD zorunludur.
+            </div>
+            <div class="bolum-baslik">Önerilen Kontrol Önlemleri</div>
+            <div class="kontrol-kutu" id="kontrolKutu">—</div>
+            <div class="bolum-baslik">MMSD / OEL Değerleri (Yönetmelik Ek-1)</div>
+            <table class="oel-tablo"><thead><tr><th>Parametre</th><th>Değer</th></tr></thead><tbody id="oelBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="alt-bilgi">
+  Bu araç COSHH Essentials metodolojisini (ILO/OSHC CB242E) esas almaktadır. 6331 sayılı Kanun ve Kimyasal Maddelerle Çalışmalarda Sağlık ve Güvenlik Önlemleri Hakkında Yönetmelik (RG 28733) kapsamındadır. Sonuçlar profesyonel İSG değerlendirmesinin yerini tutmaz.
+</div>
+
+<script>
+const DB = [
+  {
+    ad:'ASETON', cas:'67-64-1',
+    h:'H225, H319, H336', hal:'Sıvı', kn:56.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:500.0, twaMg:1210.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0087'
+  },
+  {
+    ad:'ETANOL (ANHİDROZ)', cas:'64-17-5',
+    h:'H225, H319', hal:'Sıvı', kn:78.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:1000.0, twaMg:1900.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0044'
+  },
+  {
+    ad:'METANOL', cas:'67-56-1',
+    h:'H225, H301, H311, H331, H370', hal:'Sıvı', kn:65.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:200.0, twaMg:260.0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0057'
+  },
+  {
+    ad:'TOLUEN', cas:'108-88-3',
+    h:'H225, H304, H315, H336, H361d, H373, H412', hal:'Sıvı', kn:111.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:50.0, twaMg:192.0,
+    stelPpm:100.0, stelMg:384.0,
+    deri:1, icsc:'0078'
+  },
+  {
+    ad:'o-KSİLEN', cas:'95-47-6',
+    h:'H226, H304, H312, H315, H319, H332, H335, H373', hal:'Sıvı', kn:144.0,
+    grup:'B', ucuc:'Orta',
+    twaPpm:50.0, twaMg:221.0,
+    stelPpm:100.0, stelMg:442.0,
+    deri:1, icsc:'0084'
+  },
+  {
+    ad:'BENZEN', cas:'71-43-2',
+    h:'H225, H304, H315, H319, H340, H350, H372, H412', hal:'Sıvı', kn:80.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0015'
+  },
+  {
+    ad:'AMONYAK (ANHİDROZ)', cas:'7664-41-7',
+    h:'H221, H280, H314, H331, H400', hal:'Gaz', kn:-33.0,
+    grup:'B', ucuc:'Çok Yüksek (Gaz)',
+    twaPpm:20.0, twaMg:14.0,
+    stelPpm:50.0, stelMg:36.0,
+    deri:0, icsc:'0414'
+  },
+  {
+    ad:'KLOROFORM', cas:'67-66-3',
+    h:'H302, H315, H319, H336, H351, H361d, H372', hal:'Sıvı', kn:62.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:2.0, twaMg:10.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0027'
+  },
+  {
+    ad:'DİKLOROMETAN', cas:'75-09-2',
+    h:'H302, H336, H351', hal:'Sıvı', kn:40.0,
+    grup:'E', ucuc:'Çok Yüksek',
+    twaPpm:100.0, twaMg:353.0,
+    stelPpm:200.0, stelMg:706.0,
+    deri:0, icsc:'0058'
+  },
+  {
+    ad:'TETRAHİDROFURAN', cas:'109-99-9',
+    h:'H225, H302, H319, H335, H351', hal:'Sıvı', kn:66.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:50.0, twaMg:150.0,
+    stelPpm:100.0, stelMg:300.0,
+    deri:0, icsc:'0578'
+  },
+  {
+    ad:'FLOROASETIK ASİT', cas:'144-49-0',
+    h:'H300, H310, H330', hal:'Katı', kn:165.0,
+    grup:'D', ucuc:'Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0274'
+  },
+  {
+    ad:'NİTRİK ASİT (suda > %70)', cas:'7697-37-2',
+    h:'H272, H290, H314, H331', hal:'Sıvı', kn:121.0,
+    grup:'C', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:1.0, stelMg:2.6,
+    deri:0, icsc:'0183'
+  },
+  {
+    ad:'SODYUM HİDROKSİT', cas:'1310-73-2',
+    h:'H290, H314', hal:'Katı', kn:1388.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0360'
+  },
+  {
+    ad:'HİDROJEN PEROKSİT (SUDA >60% SOLÜSYON )', cas:'7722-84-1',
+    h:'H271, H302, H314, H332, H335', hal:'Sıvı', kn:141.0,
+    grup:'C', ucuc:'Orta',
+    twaPpm:1.0, twaMg:1.4,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0164'
+  },
+  {
+    ad:'FORMALDEHIT', cas:'50-00-0',
+    h:'H301, H311, H314, H317, H331, H335, H341, H350', hal:'Gaz', kn:-20.0,
+    grup:'E', ucuc:'Çok Yüksek (Gaz)',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0275'
+  },
+  {
+    ad:'2-ETOKSİETİL ASETAT', cas:'111-15-9',
+    h:'H226, H302, H303, H312, H316, H320, H332, H336, H360, H360FD, H370, H371, H372, H402', hal:'Sıvı', kn:156.0,
+    grup:'E', ucuc:'Düşük',
+    twaPpm:2.0, twaMg:11.0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0364'
+  },
+  {
+    ad:'İZOPROPİL ALKOL', cas:'67-63-0',
+    h:'H225, H319, H336', hal:'Sıvı', kn:83.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:400.0, twaMg:980.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0554'
+  },
+  {
+    ad:'n-HEKSAN', cas:'110-54-3',
+    h:'H225, H304, H315, H336, H361f, H373, H411', hal:'Sıvı', kn:69.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:20.0, twaMg:72.0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0279'
+  },
+  {
+    ad:'SİKLOHEKZAN', cas:'110-82-7',
+    h:'H225, H304, H315, H336, H410', hal:'Sıvı', kn:81.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:200.0, twaMg:700.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0242'
+  },
+  {
+    ad:'METİL ETİL KETON', cas:'78-93-3',
+    h:'H225, H319, H336', hal:'Sıvı', kn:80.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:200.0, twaMg:600.0,
+    stelPpm:300.0, stelMg:900.0,
+    deri:0, icsc:'0179'
+  },
+  {
+    ad:'ASETIK ANHİDRİT', cas:'108-24-7',
+    h:'H226, H302, H314, H332', hal:'Sıvı', kn:139.0,
+    grup:'C', ucuc:'Orta',
+    twaPpm:5.0, twaMg:20.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0209'
+  },
+  {
+    ad:'ASETONİTRİL', cas:'75-05-8',
+    h:'H225, H302, H312, H319, H332', hal:'Sıvı', kn:82.0,
+    grup:'B', ucuc:'Orta',
+    twaPpm:40.0, twaMg:70.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0088'
+  },
+  {
+    ad:'KARBON MONOKSİT', cas:'630-08-0',
+    h:'H220, H331, H360D, H372', hal:'Gaz', kn:-191.0,
+    grup:'E', ucuc:'Çok Yüksek',
+    twaPpm:20.0, twaMg:23.0,
+    stelPpm:100.0, stelMg:117.0,
+    deri:0, icsc:'0023'
+  },
+  {
+    ad:'KÜKÜRT DİOKSİT', cas:'7446-09-5',
+    h:'H280, H314, H331', hal:'Gaz', kn:-10.0,
+    grup:'D', ucuc:'Çok Yüksek (Gaz)',
+    twaPpm:0.5, twaMg:1.3,
+    stelPpm:1.0, stelMg:2.7,
+    deri:0, icsc:'0074'
+  },
+  {
+    ad:'HİDROJEN SÜLFİT', cas:'7783-06-4',
+    h:'H220, H280, H330, H400', hal:'Gaz', kn:-60.0,
+    grup:'C', ucuc:'Çok Yüksek',
+    twaPpm:5.0, twaMg:7.0,
+    stelPpm:10.0, stelMg:14.0,
+    deri:0, icsc:'0165'
+  },
+  {
+    ad:'HİDROJEN KLORÜR', cas:'7647-01-0',
+    h:'H280, H314, H331', hal:'Gaz', kn:-85.1,
+    grup:'C', ucuc:'Çok Yüksek',
+    twaPpm:5.0, twaMg:8.0,
+    stelPpm:10.0, stelMg:15.0,
+    deri:0, icsc:'0163'
+  },
+  {
+    ad:'HİDROJEN FLORÜR', cas:'7664-39-3',
+    h:'H300, H310, H314, H330', hal:'Gaz', kn:20.0,
+    grup:'C', ucuc:'Çok Yüksek (Gaz)',
+    twaPpm:1.8, twaMg:1.5,
+    stelPpm:3.0, stelMg:2.5,
+    deri:1, icsc:'0283'
+  },
+  {
+    ad:'FOSGEN', cas:'75-44-5',
+    h:'H280, H314, H330', hal:'Gaz', kn:8.0,
+    grup:'D', ucuc:'Çok Yüksek',
+    twaPpm:0.02, twaMg:0.08,
+    stelPpm:0.1, stelMg:0.4,
+    deri:0, icsc:'0007'
+  },
+  {
+    ad:'1,2-DİBROMO-3-KLOROPROPAN', cas:'96-12-8',
+    h:'H301, H312, H332, H340, H350, H360F, H373, H411', hal:'Sıvı', kn:196.0,
+    grup:'E', ucuc:'Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0002'
+  },
+  {
+    ad:'FLOR', cas:'7782-41-4',
+    h:'H270, H280, H310, H314, H315, H318, H319, H330, H361, H370, H372', hal:'Gaz', kn:-188.0,
+    grup:'E', ucuc:'Çok Yüksek',
+    twaPpm:1.0, twaMg:1.58,
+    stelPpm:2.0, stelMg:3.16,
+    deri:0, icsc:'0046'
+  },
+  {
+    ad:'AMONYUM HİDROKSİT (%10-%35 çözelti )', cas:'1336-21-6',
+    h:'H290, H302, H314, H335, H410', hal:'Sıvı', kn:38.0,
+    grup:'D', ucuc:'Çok Yüksek',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0215'
+  },
+  {
+    ad:'1-PROPANOL', cas:'71-23-8',
+    h:'H225, H318, H336', hal:'Sıvı', kn:97.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:200.0, twaMg:500.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0553'
+  },
+  {
+    ad:'GLİSEROL', cas:'56-81-5',
+    h:'SDS gerekir', hal:'Sıvı', kn:290.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0624'
+  },
+  {
+    ad:'STİREN', cas:'100-42-5',
+    h:'H226, H315, H319, H332, H361d, H372', hal:'Sıvı', kn:145.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:100.0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0073'
+  },
+  {
+    ad:'ETİLBENZEN', cas:'100-41-4',
+    h:'H225, H304, H332, H373, H412', hal:'Sıvı', kn:136.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:100.0, twaMg:442.0,
+    stelPpm:200.0, stelMg:884.0,
+    deri:0, icsc:'0268'
+  },
+  {
+    ad:'KÜMEN', cas:'98-82-8',
+    h:'H226, H304, H335, H411', hal:'Sıvı', kn:152.0,
+    grup:'B', ucuc:'Düşük',
+    twaPpm:10.0, twaMg:50.0,
+    stelPpm:50.0, stelMg:250.0,
+    deri:0, icsc:'0170'
+  },
+  {
+    ad:'FENİL GLİSİDİL ETER', cas:'122-60-1',
+    h:'H303, H312, H315, H317, H319, H332, H335, H336, H341, H350, H351, H361, H370, H372, H402, H412', hal:'Sıvı', kn:245.0,
+    grup:'E', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0188'
+  },
+  {
+    ad:'AKRİLONİTRİL', cas:'107-13-1',
+    h:'H225, H301, H310, H311, H315, H317, H318, H319, H330, H331, H335, H336, H341, H350, H351, H360, H361, H370, H372, H401, H411', hal:'Sıvı', kn:77.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0092'
+  },
+  {
+    ad:'AKROLEIN', cas:'107-02-8',
+    h:'H225, H300, H311, H314, H330, H400', hal:'Sıvı', kn:53.0,
+    grup:'D', ucuc:'Orta',
+    twaPpm:0.02, twaMg:0.05,
+    stelPpm:0.05, stelMg:0.12,
+    deri:0, icsc:'0090'
+  },
+  {
+    ad:'FURFURAL', cas:'98-01-1',
+    h:'H301, H312, H315, H319, H331, H335', hal:'Sıvı', kn:162.0,
+    grup:'C', ucuc:'Düşük',
+    twaPpm:5.0, twaMg:20.0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0276'
+  },
+  {
+    ad:'N,N-DİMETİLFORMAMİD', cas:'68-12-2',
+    h:'H226, H312, H319, H332, H360D', hal:'Sıvı', kn:153.0,
+    grup:'E', ucuc:'Düşük',
+    twaPpm:5.0, twaMg:15.0,
+    stelPpm:10.0, stelMg:30.0,
+    deri:1, icsc:'0457'
+  },
+  {
+    ad:'2-AMİNOPİRİDİN', cas:'504-29-0',
+    h:'H301, H311, H312, H315, H316, H318, H319, H320, H331, H335, H370, H402, H411, H412', hal:'Katı (toz)', kn:211.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0.5, twaMg:2.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0214'
+  },
+  {
+    ad:'METİL AKRİLAT', cas:'96-33-3',
+    h:'H225, H301, H302, H312, H314, H315, H317, H318, H319, H331, H332, H335, H341, H350, H370, H372, H373, H401, H411, H412', hal:'Sıvı', kn:80.5,
+    grup:'E', ucuc:'Orta',
+    twaPpm:5.0, twaMg:18.0,
+    stelPpm:10.0, stelMg:36.0,
+    deri:0, icsc:'0625'
+  },
+  {
+    ad:'ETİL AKRİLAT', cas:'140-88-5',
+    h:'H225, H302, H312, H314, H315, H317, H318, H319, H331, H332, H335, H336, H341, H351, H370, H372, H401, H411, H412', hal:'Sıvı', kn:99.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0267'
+  },
+  {
+    ad:'BÜTİL AKRİLAT', cas:'141-32-2',
+    h:'H226, H303, H305, H312, H313, H315, H317, H319, H331, H332, H335, H361, H370, H372, H412', hal:'Sıvı', kn:145.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:2.0, twaMg:11.0,
+    stelPpm:10.0, stelMg:53.0,
+    deri:0, icsc:'0400'
+  },
+  {
+    ad:'2,4-TOLUEN DİİZOSİYANAT', cas:'584-84-9',
+    h:'H315, H317, H319, H330, H334, H335, H351, H412', hal:'Sıvı', kn:251.0,
+    grup:'E', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0339'
+  },
+  {
+    ad:'METİLEN BİSFENİL İZOSİYANAT', cas:'101-68-8',
+    h:'H315, H317, H319, H320, H330, H332, H334, H335, H351, H370, H372, H373', hal:'Katı', kn:314.0,
+    grup:'E', ucuc:'Çok Düşük',
+    twaPpm:0.005, twaMg:0.05,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0298'
+  },
+  {
+    ad:'EPİKLOROHİDRİN', cas:'106-89-8',
+    h:'H226, H301, H311, H314, H317, H331, H340, H350, H411', hal:'Sıvı', kn:116.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0043'
+  },
+  {
+    ad:'ETİLEN OKSİT', cas:'75-21-8',
+    h:'H220, H301, H314, H331, H335, H340, H350, H360Fd', hal:'Gaz', kn:11.0,
+    grup:'E', ucuc:'Çok Yüksek',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0155'
+  },
+  {
+    ad:'NİKEL', cas:'7440-02-0',
+    h:'H317, H351, H372', hal:'Katı', kn:2730.0,
+    grup:'E', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0062'
+  },
+  {
+    ad:'KURŞUN KROMAT', cas:'7758-97-6',
+    h:'H302, H317, H332, H341, H350, H360Df, H373, H410', hal:'Katı', kn:null,
+    grup:'E', ucuc:'Toz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0003'
+  },
+  {
+    ad:'TETRAETİL KURŞUN', cas:'78-00-2',
+    h:'H300, H310, H330, H360Df, H373, H410', hal:'Sıvı', kn:null,
+    grup:'E', ucuc:'Belirsiz',
+    twaPpm:0, twaMg:0.075,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0008'
+  },
+  {
+    ad:'CIVA ASETAT', cas:'1600-27-7',
+    h:'H300, H310, H330, H373, H410', hal:'Katı', kn:null,
+    grup:'D', ucuc:'Toz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0978'
+  },
+  {
+    ad:'ARSENİK', cas:'7440-38-2',
+    h:'H301, H331, H350, H410', hal:'Katı', kn:null,
+    grup:'E', ucuc:'Belirsiz',
+    twaPpm:0, twaMg:0.5,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0013'
+  },
+  {
+    ad:'KADMIYUM', cas:'7440-43-9',
+    h:'H250, H302, H330, H335, H341, H350, H361, H361fd, H370, H372, H400, H410', hal:'Katı', kn:765.0,
+    grup:'E', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0020'
+  },
+  {
+    ad:'MANGAN', cas:'7439-96-5',
+    h:'H228, H316, H319, H320, H360, H370, H372, H401, H411, H412', hal:'Katı (toz)', kn:1962.0,
+    grup:'E', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0174'
+  },
+  {
+    ad:'SODYUM SİYANÜR', cas:'143-33-9',
+    h:'H290, H300, H310, H330, H410', hal:'Katı', kn:1496.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:1.0,
+    stelPpm:0, stelMg:5.0,
+    deri:1, icsc:'1118'
+  },
+  {
+    ad:'HİDROJEN SİYANÜR, SIVILAŞTIRILMIŞ', cas:'74-90-8',
+    h:'H225, H300, H310, H330, H410', hal:'Gaz', kn:26.0,
+    grup:'D', ucuc:'Çok Yüksek (Gaz)',
+    twaPpm:0.9, twaMg:1.0,
+    stelPpm:4.5, stelMg:5.0,
+    deri:1, icsc:'0492'
+  },
+  {
+    ad:'TRİKLOROETİLEN', cas:'79-01-6',
+    h:'H315, H319, H336, H341, H350, H412', hal:'Sıvı', kn:87.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0081'
+  },
+  {
+    ad:'TETRAKLOROETİLEN', cas:'127-18-4',
+    h:'H336, H351, H411', hal:'Sıvı', kn:121.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0076'
+  },
+  {
+    ad:'DİETİL ETER', cas:'60-29-7',
+    h:'H224, H302, H336', hal:'Sıvı', kn:35.0,
+    grup:'A', ucuc:'Çok Yüksek',
+    twaPpm:100.0, twaMg:308.0,
+    stelPpm:200.0, stelMg:616.0,
+    deri:0, icsc:'0355'
+  },
+  {
+    ad:'DİİZOPROPİL ETER', cas:'108-20-3',
+    h:'H225, H316, H319, H335, H336, H361, H371, H402, H412', hal:'Sıvı', kn:69.0,
+    grup:'E', ucuc:'Orta',
+    twaPpm:500.0, twaMg:2100.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0906'
+  },
+  {
+    ad:'DİETİLEN GLİKOL MONOETİL ETER', cas:'111-90-0',
+    h:'H227, H320, H372', hal:'Sıvı', kn:196.0,
+    grup:'D', ucuc:'Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0039'
+  },
+  {
+    ad:'ETİLEN GLİKOL MONOBÜTİL ETER', cas:'111-76-2',
+    h:'H302, H312, H315, H319, H332', hal:'Sıvı', kn:171.0,
+    grup:'B', ucuc:'Düşük',
+    twaPpm:20.0, twaMg:98.0,
+    stelPpm:50.0, stelMg:246.0,
+    deri:1, icsc:'0059'
+  },
+  {
+    ad:'DİPROPİLEN GLİKOL MONOMETİL ETER', cas:'34590-94-8',
+    h:'H227, H320, H335, H336', hal:'Sıvı', kn:190.0,
+    grup:'D', ucuc:'Düşük',
+    twaPpm:0, twaMg:2.5,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0884'
+  },
+  {
+    ad:'FOSFİN', cas:'7803-51-2',
+    h:'H220, H280, H300, H310, H314, H330, H410', hal:'Gaz', kn:-87.7,
+    grup:'D', ucuc:'Çok Yüksek',
+    twaPpm:0.1, twaMg:0,
+    stelPpm:0.2, stelMg:0.28,
+    deri:0, icsc:'0694'
+  },
+  {
+    ad:'FOSFOR TRİKLORÜR', cas:'7719-12-2',
+    h:'H260, H290, H300, H312, H314, H318, H330, H370, H372, H373', hal:'Sıvı', kn:76.0,
+    grup:'B', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0696'
+  },
+  {
+    ad:'n-PENTAN', cas:'109-66-0',
+    h:'H225, H304, H336, H411', hal:'Sıvı', kn:36.0,
+    grup:'A', ucuc:'Çok Yüksek',
+    twaPpm:1000.0, twaMg:3000.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0534'
+  },
+  {
+    ad:'n-HEPTAN', cas:'142-82-5',
+    h:'H225, H304, H315, H336, H411', hal:'Sıvı', kn:98.4,
+    grup:'A', ucuc:'Orta',
+    twaPpm:500.0, twaMg:2085.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0657'
+  },
+  {
+    ad:'OKTAN', cas:'111-65-9',
+    h:'H225, H302, H304, H312, H315, H319, H335, H336, H370, H400, H410, H411', hal:'Sıvı', kn:126.0,
+    grup:'A', ucuc:'Orta',
+    twaPpm:500.0, twaMg:2350.0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0933'
+  },
+  {
+    ad:'PARAKUAT DİKLORÜR', cas:'1910-42-5',
+    h:'H301, H311, H314, H330, H335, H373, H410', hal:'Katı', kn:null,
+    grup:'D', ucuc:'Belirsiz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0005'
+  },
+  {
+    ad:'2-METİL-2-PROPANTİYOL', cas:'75-66-1',
+    h:'H225, H304, H317, H319, H320, H335, H336, H373, H411', hal:'Sıvı', kn:64.0,
+    grup:'D', ucuc:'Orta',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0019'
+  },
+  {
+    ad:'1-HEKSADEKANTİYOL', cas:'2917-26-2',
+    h:'H319, H413', hal:'Sıvı', kn:null,
+    grup:'D', ucuc:'Belirsiz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0025'
+  },
+  {
+    ad:'o-KRESOL', cas:'95-48-7',
+    h:'H301, H311, H314', hal:'Katı', kn:191.0,
+    grup:'D', ucuc:'Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0030'
+  },
+  {
+    ad:'p-KRESOL', cas:'106-44-5',
+    h:'H301, H311, H314', hal:'Katı', kn:202.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0031'
+  },
+  {
+    ad:'SİKLOHEKSANTİYOL', cas:'1569-69-3',
+    h:'H226, H302, H315, H319, H332, H335, H411', hal:'Sıvı', kn:158.0,
+    grup:'D', ucuc:'Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0032'
+  },
+  {
+    ad:'1-DEKANTİYOL', cas:'143-10-2',
+    h:'H314, H315, H318, H319, H335, H400, H410', hal:'Sıvı', kn:241.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0035'
+  },
+  {
+    ad:'DİKLORPROP', cas:'120-36-5',
+    h:'H302, H315, H318, H373, H410', hal:'Katı', kn:null,
+    grup:'D', ucuc:'Belirsiz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0038'
+  },
+  {
+    ad:'1-DODEKANTİYOL', cas:'112-55-0',
+    h:'H302, H312, H314, H315, H317, H318, H319, H332, H334, H335, H372, H400, H410', hal:'Sıvı', kn:266.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0042'
+  },
+  {
+    ad:'HEKSAKLOROETAN', cas:'67-72-1',
+    h:'H302, H336, H373, H410', hal:'Katı', kn:null,
+    grup:'D', ucuc:'Toz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0051'
+  },
+  {
+    ad:'MCPA', cas:'94-74-6',
+    h:'H302, H315, H318, H335, H410', hal:'Katı', kn:null,
+    grup:'D', ucuc:'Toz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0054'
+  },
+  {
+    ad:'p-NİTROFENOL', cas:'100-02-7',
+    h:'H301, H302, H312, H314, H315, H317, H318, H332, H336, H370, H372, H373, H401, H411, H412', hal:'Katı', kn:null,
+    grup:'B', ucuc:'Toz',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0066'
+  },
+  {
+    ad:'DİAZOT MONOKSİT', cas:'10024-97-2',
+    h:'H280', hal:'Gaz', kn:-88.5,
+    grup:'D', ucuc:'Çok Yüksek',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0067'
+  },
+  {
+    ad:'OZON', cas:'10028-15-6',
+    h:'H270, H330, H372, H400', hal:'Gaz', kn:-112.0,
+    grup:'D', ucuc:'Çok Yüksek',
+    twaPpm:0.1, twaMg:0.2,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0068'
+  },
+  {
+    ad:'SELENYUM', cas:'7782-49-2',
+    h:'H301, H331, H373, H413', hal:'Katı', kn:685.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0.2,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0072'
+  },
+  {
+    ad:'TALYUM', cas:'7440-28-0',
+    h:'H300, H330, H373, H413', hal:'', kn:1457.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0.1,
+    stelPpm:0, stelMg:0,
+    deri:1, icsc:'0077'
+  },
+  {
+    ad:'VİNİLİDEN KLORİD', cas:'75-35-4',
+    h:'H225, H332', hal:'Sıvı', kn:32.0,
+    grup:'C', ucuc:'Çok Yüksek',
+    twaPpm:2.0, twaMg:8.0,
+    stelPpm:5.0, stelMg:20.0,
+    deri:0, icsc:'0083'
+  },
+  {
+    ad:'m-KSİLEN', cas:'108-38-3',
+    h:'H226, H304, H312, H315, H319, H332, H335, H373', hal:'Sıvı', kn:139.0,
+    grup:'B', ucuc:'Orta',
+    twaPpm:50.0, twaMg:221.0,
+    stelPpm:100.0, stelMg:442.0,
+    deri:1, icsc:'0085'
+  },
+  {
+    ad:'p-KSİLEN', cas:'106-42-3',
+    h:'H226, H304, H312, H315, H319, H332, H335, H373', hal:'Sıvı', kn:138.0,
+    grup:'B', ucuc:'Orta',
+    twaPpm:50.0, twaMg:221.0,
+    stelPpm:100.0, stelMg:442.0,
+    deri:1, icsc:'0086'
+  },
+  {
+    ad:'ASETİLEN', cas:'74-86-2',
+    h:'H220, H280, H336', hal:'Gaz', kn:null,
+    grup:'D', ucuc:'Çok Yüksek (Gaz)',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0089'
+  },
+  {
+    ad:'2,2\'-DİPİRİDİL', cas:'366-18-7',
+    h:'H301, H311, H312, H319, H371, H373, H412', hal:'Katı', kn:272.0,
+    grup:'D', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0093'
+  },
+  {
+    ad:'ALİL ALKOL', cas:'107-18-6',
+    h:'H225, H301, H311, H314, H331, H410', hal:'Sıvı', kn:97.0,
+    grup:'C', ucuc:'Orta',
+    twaPpm:2.0, twaMg:4.8,
+    stelPpm:5.0, stelMg:12.1,
+    deri:1, icsc:'0095'
+  },
+  {
+    ad:'BENZOİK ASİT', cas:'65-85-0',
+    h:'H302, H318', hal:'Katı', kn:249.0,
+    grup:'C', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0103'
+  },
+  {
+    ad:'4-KLORO-M-KRESOL', cas:'59-50-7',
+    h:'H302, H312, H314, H317, H318, H335, H371, H373, H400, H412', hal:'Katı', kn:235.0,
+    grup:'B', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0131'
+  },
+  {
+    ad:'SİYANOJEN BROMÜR', cas:'506-68-3',
+    h:'H300, H310, H314, H318, H330, H400, H410', hal:'Katı', kn:61.0,
+    grup:'B', ucuc:'Yüksek',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0136'
+  },
+  {
+    ad:'2,3-DİKLOROANİLİN', cas:'608-27-5',
+    h:'H301, H311, H315, H317, H318, H331, H372, H373, H400, H410', hal:'Katı', kn:252.0,
+    grup:'B', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0140'
+  },
+  {
+    ad:'2,4-DİKLOROANİLİN', cas:'554-00-7',
+    h:'H301, H302, H311, H317, H318, H331, H370, H372, H373, H400, H410', hal:'Katı', kn:245.0,
+    grup:'B', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0141'
+  },
+  {
+    ad:'2,5-DİKLOROANİLİN', cas:'95-82-9',
+    h:'H301, H302, H311, H317, H318, H331, H371, H372, H373, H400, H401, H410', hal:'Katı', kn:251.0,
+    grup:'B', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0142'
+  },
+  {
+    ad:'2,6-DİKLOROANİLİN', cas:'608-31-1',
+    h:'H301, H311, H317, H318, H331, H372, H373, H400, H410', hal:'Katı', kn:97.0,
+    grup:'B', ucuc:'Yüksek',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0143'
+  },
+  {
+    ad:'3,4-DİKLOROANİLİN', cas:'95-76-1',
+    h:'H301, H302, H311, H317, H318, H319, H331, H332, H370, H371, H372, H373, H400, H410', hal:'Katı', kn:272.0,
+    grup:'B', ucuc:'Çok Düşük',
+    twaPpm:0, twaMg:0,
+    stelPpm:0, stelMg:0,
+    deri:0, icsc:'0144'
+  }
+];
+
+const KONTROLLER = {
+  1: 'İyi mühendislik pratiği ve genel havalandırma yeterlidir. Kapalı kaplar, etiketleme ve genel hijyen kurallarına uyun. KKD tavsiye edilir (gözlük, eldiven).',
+  2: 'Yerel egzos havalandırması (LEV) veya kapalı ekipman gereklidir. Kimyasala uygun eldiven, gözlük ve koruyucu giysi zorunludur. Periyodik sağlık gözetimi önerilir.',
+  3: 'Güçlü yerel egzos veya kısmen kapalı sistem şarttır. Uygun solunum koruyucu (yarım yüz maskesi FFP3 veya üstü), koruyucu eldiven ve giysi zorunludur. Mesleki maruziyet ölçümü yapılmalıdır.',
+  4: 'Tam kapalı sistem ve uzman risk değerlendirmesi gereklidir. Bağımsız hava kaynağı (SCBA) veya tam yüz maskeli solunum cihazı, tam vücut koruyucu zorunludur. Acil durum prosedürleri hazır bulunmalıdır. Çalışma izni sistemi uygulanmalıdır.'
+};
+
+const BC = {1:'#16a34a',2:'#d97706',3:'#ea580c',4:'#dc2626'};
+const BB = {1:'#f0fdf4',2:'#fffbeb',3:'#fff7ed',4:'#fef2f2'};
+const BD = {1:'#86efac',2:'#fcd34d',3:'#fdba74',4:'#fca5a5'};
+const BL = {1:'Bant 1 — Düşük Risk',2:'Bant 2 — Orta Risk',3:'Bant 3 — Yüksek Risk',4:'Bant 4 — Kritik Risk'};
+
+const GHS_DEF = [
+  { id:'GHS01', tr:'Patlayıcı',
+    check: c => /^H20[0-9]$/.test(c) || /^H21[01]$/.test(c) || ['H240','H241','H242'].includes(c),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><circle cx="33" cy="37" r="11" fill="#000"/><path d="M37 26 C39 21 43 18 45 15" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="46" cy="13" r="3.5" fill="#cc0000"/><path d="M14 30 L19 25 M14 37 L19 36 M17 44 L22 47 M50 30 L45 25 M50 37 L45 36 M47 44 L42 47" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>` },
+  { id:'GHS02', tr:'Alevlenir',
+    check: c => ['H220','H221','H222','H223','H224','H225','H226','H228','H229','H230','H231','H241','H242','H250','H251','H252','H260','H261'].includes(c),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><path d="M32 52 C26 47 19 41 22 32 C23 27 20 22 20 22 C23 27 29 25 27 18 C29 22 34 24 32 16 C36 22 41 29 39 37 C38 32 35 31 36 27 C38 34 41 39 39 46 C37 41 34 43 32 52Z" fill="#000"/></svg>` },
+  { id:'GHS03', tr:'Oksitleyici',
+    check: c => c.startsWith('H27'),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><path d="M32 42 C27 38 22 34 24 28 C25 25 23 22 23 22 C25 25 29 24 27 19 C29 22 33 23 31 17 C34 21 38 27 37 32 C36 29 34 28 35 26 C36 30 38 33 37 38 C36 35 34 36 32 42Z" fill="#000"/><circle cx="32" cy="51" r="7" fill="none" stroke="#000" stroke-width="3"/></svg>` },
+  { id:'GHS04', tr:'Basınçlı Gaz',
+    check: c => c.startsWith('H28'),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><rect x="24" y="30" width="16" height="22" rx="8" fill="#000"/><rect x="26" y="20" width="12" height="12" rx="2" fill="#000"/><rect x="29" y="13" width="6" height="9" rx="1" fill="#000"/><path d="M29 13 C27 10 30 8 32 8 C34 8 37 10 35 13" fill="#000"/></svg>` },
+  { id:'GHS05', tr:'Aşındırıcı',
+    check: c => ['H290','H314','H318'].includes(c),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><path d="M14 54 L20 46 L26 54 L32 46 L38 54 L44 46 L50 54" stroke="#000" stroke-width="2.5" fill="none"/><path d="M21 18 C20 23 22 28 20 34" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/><polygon points="21,14 24,20 18,20" fill="#000"/><path d="M43 18 C42 23 44 28 42 34" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/><polygon points="43,14 46,20 40,20" fill="#000"/></svg>` },
+  { id:'GHS06', tr:'Toksik (Akut)',
+    check: c => ['H300','H301','H310','H311','H330','H331'].includes(c),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><ellipse cx="32" cy="29" rx="13" ry="12" fill="#000"/><rect x="25" y="39" width="14" height="8" rx="1" fill="#000"/><ellipse cx="28" cy="28" rx="4" ry="4.5" fill="white"/><ellipse cx="36" cy="28" rx="4" ry="4.5" fill="white"/><ellipse cx="28" cy="28" rx="2" ry="2.5" fill="#000"/><ellipse cx="36" cy="28" rx="2" ry="2.5" fill="#000"/><path d="M27 42 L27 47 M32 42 L32 47 M37 42 L37 47" stroke="white" stroke-width="2.5"/><path d="M20 54 L44 42 M20 42 L44 54" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>` },
+  { id:'GHS07', tr:'Zararlı/Tahriş',
+    check: c => ['H302','H303','H312','H313','H315','H316','H317','H319','H320','H332','H333','H335','H336','H371','H373'].includes(c),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><rect x="29" y="16" width="6" height="22" rx="3" fill="#000"/><circle cx="32" cy="47" r="5" fill="#000"/></svg>` },
+  { id:'GHS08', tr:'Sağlık Tehlikesi',
+    check: c => ['H304','H334','H340','H341','H350','H351','H360','H361','H362','H370','H372'].includes(c),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><circle cx="32" cy="16" r="5" fill="#000"/><path d="M32 22 C32 22 24 25 22 33 L22 50 L42 50 L42 33 C40 25 32 22 32 22Z" fill="#000"/><path d="M32 30 L35 35 L40 34 L37 38 L39 43 L34 41 L31 44 L31 40 L27 43 L29 38 L26 34 L31 35Z" fill="white"/></svg>` },
+  { id:'GHS09', tr:'Çevre Tehlikesi',
+    check: c => c.startsWith('H4'),
+    svg:`<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><polygon points="32,4 60,32 32,60 4,32" fill="white" stroke="#cc0000" stroke-width="4.5"/><line x1="22" y1="52" x2="22" y2="28" stroke="#000" stroke-width="3"/><path d="M22 36 L16 28 M22 30 L28 24 M22 42 L14 38" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M36 44 C41 39 51 39 51 44 C51 49 41 49 36 44Z" fill="#000"/><polygon points="36,44 28,39 28,49" fill="#000"/><path d="M45 41 L47 43 M47 41 L45 43" stroke="white" stroke-width="1.5"/><line x1="12" y1="52" x2="52" y2="52" stroke="#000" stroke-width="2.5"/></svg>` },
+];
+
+function getGHS(h) {
+  if (!h || h === 'SDS gerekir') return [];
+  const arr = h.replace(/\s/g,'').split(',').map(c=>c.substring(0,4).toUpperCase());
+  return GHS_DEF.filter(g => arr.some(c => g.check(c)));
+}
+
+function gosterGHS(h) {
+  const aktif = getGHS(h).map(g=>g.id);
+  document.getElementById('ghsSatir').innerHTML = GHS_DEF.map(g=>`
+    <div class="ghs-el ${aktif.includes(g.id)?'ak':''}">
+      ${g.svg.replace('width="52" height="52"','width="48" height="48"')}
+      <span class="ghs-ad">${g.id}<br>${g.tr}</span>
+    </div>`).join('');
+}
+
+// ── Dropdown ──────────────────────────────────────────────────────
+const dd = document.getElementById('dropdown');
+const inp = document.getElementById('aramaInput');
+let secilen = null;
+
+function ddKonumla() {
+  const r = inp.getBoundingClientRect();
+  dd.style.left  = r.left + 'px';
+  dd.style.top   = (r.bottom + 4) + 'px';
+  dd.style.width = r.width + 'px';
+}
+
+function ddGoster(liste) {
+  ddKonumla();
+  if (!liste.length) {
+    dd.innerHTML = '<div class="dd-empty">Kimyasal bulunamadı</div>';
+  } else {
+    dd.innerHTML = liste.slice(0,40).map(c=>`
+      <div class="dd-item" data-cas="${c.cas}">
+        <div><div class="dd-name">${c.ad}</div><div class="dd-cas">${c.cas}</div></div>
+        <span class="dd-grp g${c.grup}">Grup ${c.grup}</span>
+      </div>`).join('');
+    dd.querySelectorAll('.dd-item').forEach(el=>{
+      el.addEventListener('mousedown', e=>{
+        e.preventDefault();
+        secilen = DB.find(c=>c.cas===el.dataset.cas);
+        inp.value = secilen.ad;
+        dd.style.display = 'none';
+        doldurOto(secilen);
+      });
+    });
+  }
+  dd.style.display = 'block';
+}
+
+inp.addEventListener('input', ()=>{
+  const q = inp.value.trim().toUpperCase();
+  if (!q) { dd.style.display='none'; return; }
+  ddGoster(DB.filter(c=>c.ad.toUpperCase().includes(q)||c.cas.includes(q)));
+});
+
+inp.addEventListener('focus', ()=>{
+  const q = inp.value.trim().toUpperCase();
+  if (q) ddGoster(DB.filter(c=>c.ad.toUpperCase().includes(q)||c.cas.includes(q)));
+});
+
+inp.addEventListener('blur', ()=>{ setTimeout(()=>{ dd.style.display='none'; }, 150); });
+
+document.addEventListener('click', e=>{
+  if (!e.target.closest('.arama-wrap') && e.target !== dd)
+    dd.style.display = 'none';
+});
+
+window.addEventListener('resize', ()=>{ if(dd.style.display==='block') ddKonumla(); });
+
+function doldurOto(c) {
+  document.getElementById('otoAlanlar').style.display = 'block';
+  document.getElementById('oCas').textContent = c.cas||'—';
+  document.getElementById('oHal').textContent = c.hal||'—';
+  document.getElementById('oUcuc').textContent = c.ucuc||'—';
+  const gEl = document.getElementById('oGrp');
+  gEl.textContent = 'Grup '+(c.grup||'—');
+  gEl.className = 'v dd-grp g'+c.grup;
+  document.getElementById('oHkod').textContent = c.h||'SDS gerekir';
+  gosterGHS(c.h);
+  // Linkler
+  const lRow = document.getElementById('linkSatir');
+  lRow.style.display = 'flex';
+  const base = 'https://chemicalsafety.ilo.org/dyn/icsc/showcard.display?p_card_id='+(c.icsc||'')+'&p_lang=';
+  const lEN = document.getElementById('lEN');
+  const lTR = document.getElementById('lTR');
+  if (c.icsc) {
+    lEN.onclick = (e)=>{ e.preventDefault(); window.open(base+'en','_blank','noopener'); };
+    lTR.onclick = (e)=>{ e.preventDefault(); window.open(base+'tr','_blank','noopener'); };
+    lEN.style.opacity = lTR.style.opacity = '1';
+    lEN.style.pointerEvents = lTR.style.pointerEvents = 'auto';
+  } else {
+    lEN.onclick = lTR.onclick = (e)=>e.preventDefault();
+    lEN.style.opacity = lTR.style.opacity = '0.4';
+    lEN.style.pointerEvents = lTR.style.pointerEvents = 'none';
+  }
+  document.getElementById('lSDS').onclick = (e)=>{ e.preventDefault(); window.open('https://www.google.com/search?q='+encodeURIComponent(c.ad+' '+c.cas+' safety data sheet SDS güvenlik bilgi formu'),'_blank','noopener'); };
+  document.getElementById('lECHA').onclick = (e)=>{ e.preventDefault(); window.open('https://chem.echa.europa.eu/substance-search?searchText='+encodeURIComponent(c.cas),'_blank','noopener'); };
+}
+
+// ── Bant Hesaplama ────────────────────────────────────────────────
+function hesaplaB(grup, ucuc, kullanim) {
+  if (grup==='E') return 4;
+  const H=['Yüksek','Çok Yüksek','Çok Yüksek (Gaz)','Toz'].includes(ucuc);
+  const M=ucuc==='Orta';
+  let eff;
+  if (kullanim==='Küçük') eff=H?'M':'L';
+  else if (kullanim==='Orta') eff=H?'H':M?'M':'L';
+  else eff=(H||M)?'H':'M';
+  return {A:{L:1,M:1,H:1},B:{L:1,M:1,H:2},C:{L:1,M:2,H:3},D:{L:2,M:3,H:4}}[grup]?.[eff]??2;
+}
+
+
+// ── H Koduna Göre İlk Yardım / Döküntü Önerileri ──────────────────
+function ilkYardimOner(hStr) {
+  if (!hStr || hStr === 'SDS gerekir') return 'Bu kimyasal için H kodu bilgisi bulunmuyor. Lütfen SDS Bölüm 4\'ü kontrol ederek elle girin.';
+  const h = hStr.replace(/\s/g,'').split(',').map(c=>c.substring(0,4).toUpperCase());
+  const oneriler = [];
+  if (h.some(c=>['H330','H331','H332','H335','H336'].includes(c)))
+    oneriler.push('SOLUNURSA: Kişiyi derhal temiz havaya çıkarın, rahat nefes alacağı bir pozisyonda dinlendirin. Nefes almıyorsa suni solunum uygulayın ve derhal 112\'yi arayın.');
+  if (h.some(c=>['H311','H310','H312','H317'].includes(c)))
+    oneriler.push('DERİ TEMASINDA: Kirlenmiş giysileri çıkarın, etkilenen bölgeyi bol su ve sabunla en az 15 dakika yıkayın. Belirti devam ederse tıbbi yardım alın.');
+  else if (h.some(c=>['H314','H315'].includes(c)))
+    oneriler.push('DERİ TEMASINDA: Kirlenmiş giysileri hemen çıkarın, etkilenen bölgeyi bol suyla en az 15 dakika yıkayın. Kimyasal yanık şüphesinde derhal tıbbi yardım alın.');
+  if (h.some(c=>['H318','H319'].includes(c)))
+    oneriler.push('GÖZ TEMASINDA: Kontak lens varsa çıkarın, gözleri açık tutarak bol suyla en az 15 dakika yıkayın. Belirti devam ederse göz doktoruna başvurun.');
+  if (h.includes('H304'))
+    oneriler.push('YUTULMASI HALİNDE (ASPİRASYON TEHLİKESİ): KESİNLİKLE KUSTURMAYIN — akciğere kaçması ölümcül olabilir. Ağzı su ile çalkalayın, hiçbir şey içirmeyin. Derhal 112\'yi arayın ve aspirasyon riski olduğunu belirtin.');
+  else if (h.some(c=>['H300','H301','H302'].includes(c)))
+    oneriler.push('YUTULMASI HALİNDE: Ağzı su ile çalkalayın. KUSTURMAYIN. Derhal 112\'yi arayın veya Zehir Danışma Merkezi\'ni (114) arayın.');
+  if (!oneriler.length)
+    oneriler.push('Genel önlem: Etkilenen bölgeyi bol suyla yıkayın, belirti devam ederse tıbbi yardım alın. Ayrıntılı bilgi için SDS Bölüm 4\'e başvurun.');
+  oneriler.push('Her durumda: Bilinci kapalı kişiye ağızdan hiçbir şey vermeyin. Şüpheli durumlarda SDS\'i veya ambalaj etiketini yanınızda bulundurarak tıbbi yardım isteyin.');
+  return oneriler.join('\n\n');
+}
+
+function dokuntuOner(hStr, fizHal) {
+  if (!hStr || hStr === 'SDS gerekir') return 'Bu kimyasal için H kodu bilgisi bulunmuyor. Lütfen SDS Bölüm 6\'yı kontrol ederek elle girin.';
+  const h = hStr.replace(/\s/g,'').split(',').map(c=>c.substring(0,4).toUpperCase());
+  const oneriler = [];
+  oneriler.push('KİŞİSEL ÖNLEMLER: Alanı tahliye edin, uygun KKD (eldiven, gözlük, gerekiyorsa solunum koruyucu) olmadan müdahale etmeyin.');
+  if (h.some(c=>['H220','H221','H222','H223','H224','H225','H226','H228','H229'].includes(c)))
+    oneriler.push('YANGIN ÖNLEMİ: Tüm ateşleme kaynaklarını (açık alev, sigara, elektrikli ekipman) derhal uzaklaştırın. Statik elektrik oluşumunu önleyin.');
+  if (h.some(c=>c.startsWith('H4')))
+    oneriler.push('ÇEVRESEL ÖNLEM: Kanalizasyona, yüzey suyuna veya toprağa karışmasını önleyin. Gerekirse yetkili çevre birimini bilgilendirin.');
+  if (fizHal && fizHal.toLowerCase().includes('sıvı'))
+    oneriler.push('TEMİZLEME: Döküntüyü uygun emici malzeme (kum, vermikülit, toprak) ile absorbe edin. Doğrudan suyla yıkamayın. Toplanan malzemeyi etiketli, kapalı bir kaba koyup tehlikeli atık olarak bertaraf edin.');
+  else if (fizHal && fizHal.toLowerCase().includes('kat'))
+    oneriler.push('TEMİZLEME: Tozun havaya karışmasını önleyecek şekilde (kuru süpürme yerine nemli bez veya vakumlu sistemle) toplayın. Etiketli kapalı kaba koyup bertaraf edin.');
+  else if (fizHal && fizHal.toLowerCase().includes('gaz'))
+    oneriler.push('GAZ KAÇAĞI: Alanı derhal havalandırın, kaynağı güvenliyse kapatın. Kapalı alanlarda solunum koruyucu olmadan müdahale etmeyin.');
+  oneriler.push('Ayrıntılı bertaraf ve müdahale bilgisi için SDS Bölüm 6 ve Bölüm 13\'e başvurun.');
+  return oneriler.join('\n\n');
+}
+
+document.getElementById('btnOtoIlkY').addEventListener('click', ()=>{
+  if (!secilen) { alert('Önce bir kimyasal seçin.'); return; }
+  document.getElementById('rIlkY').value = ilkYardimOner(secilen.h);
+});
+document.getElementById('btnOtoDokuntu').addEventListener('click', ()=>{
+  if (!secilen) { alert('Önce bir kimyasal seçin.'); return; }
+  document.getElementById('rDokuntu').value = dokuntuOner(secilen.h, secilen.hal);
+});
+
+document.getElementById('btnHesap').addEventListener('click',()=>{
+  if (!secilen) { alert('Lütfen önce bir kimyasal seçin.'); return; }
+  const k = document.getElementById('sKullanim').value;
+  if (!k) { alert('Lütfen kullanım ölçeğini seçin.'); return; }
+  const b = hesaplaB(secilen.grup, secilen.ucuc, k);
+  document.getElementById('bosEkran').style.display='none';
+  document.getElementById('sonucAlani').style.display='block';
+  const bk=document.getElementById('bantKutu');
+  bk.style.background=BB[b]; bk.style.borderColor=BD[b];
+  const bs=document.getElementById('bantSayi');
+  bs.textContent=b; bs.style.color=BC[b];
+  const be=document.getElementById('bantEtiket');
+  be.textContent=BL[b]; be.style.color=BC[b];
+  const meta=[`Grup ${secilen.grup}`,`Uçuculuk: ${secilen.ucuc}`,`Kullanım: ${k}`];
+  const my=document.getElementById('sMarYol').value;
+  const si=document.getElementById('sSicak').value;
+  if(my) meta.push(`Maruziyet: ${my}`); if(si) meta.push(si+'°C');
+  const bm=document.getElementById('bantMeta');
+  bm.textContent=meta.join(' | '); bm.style.color=BC[b];
+  document.getElementById('deriUyari').style.display=secilen.deri?'block':'none';
+  document.getElementById('kontrolKutu').textContent=KONTROLLER[b];
+  const fmt=v=>(v&&v>0)?v.toLocaleString('tr-TR',{maximumFractionDigits:3}):'—';
+  document.getElementById('oelBody').innerHTML=`
+    <tr><td>TWA (mg/m³)</td><td>${fmt(secilen.twaMg)}</td></tr>
+    <tr><td>TWA (ppm)</td><td>${fmt(secilen.twaPpm)}</td></tr>
+    <tr><td>STEL (mg/m³)</td><td>${fmt(secilen.stelMg)}</td></tr>
+    <tr><td>STEL (ppm)</td><td>${fmt(secilen.stelPpm)}</td></tr>
+    <tr><td>Kaynama Noktası</td><td>${secilen.kn!=null?secilen.kn+' °C':'—'}</td></tr>`;
+});
+
+document.getElementById('bTarih').value=new Date().toISOString().split('T')[0];
+
+document.getElementById('btnYazdir').addEventListener('click',()=>{
+  if (!secilen) { alert('Önce kimyasal seçin ve bant hesaplayın.'); return; }
+  if (!document.getElementById('bantSayi').textContent || document.getElementById('bantSayi').textContent==='—') {
+    alert('Önce "Bant Hesapla" butonuna basın.'); return;
+  }
+
+  // ── Tutarlılık kontrolü: Yüksek bant + "Yeterli" sonucu ──────
+  const bantSimdi = parseInt(document.getElementById('bantSayi').textContent);
+  const sonucSecimi = document.querySelector('input[name="sonuc"]:checked');
+  const mkIds = ['mk1','mk2','mk3','mk4','mk5','mk6','mk7','mk8','mk9','mk10','mk11'];
+  const mevcutKontrol = mkIds.some(id => document.getElementById(id)?.checked);
+  const mevcutYok = document.getElementById('mk12')?.checked;
+
+  if (!sonucSecimi) {
+    if (!confirm('Değerlendirme sonucu (Yeterli / Şartlı Yeterli / Yetersiz) seçilmedi.\n\nYine de devam edilsin mi?')) return;
+  } else if (bantSimdi >= 3 && sonucSecimi.value === 'Yeterli') {
+    const uyari = `⚠️ TUTARLILIK UYARISI\n\n`
+      + `Bu kimyasal Bant ${bantSimdi} (${bantSimdi===4?'Kritik':'Yüksek'} Risk) gerektiriyor — bu, ${bantSimdi===4?'tam kapalı sistem, bağımsız hava kaynağı (SCBA) ve çalışma izni sistemi':'güçlü yerel egzos ve tam solunum koruması'} anlamına gelir.\n\n`
+      + `Ancak değerlendirme sonucunu "Yeterli" olarak işaretlediniz` + ((mevcutKontrol && !mevcutYok) ? '.' : ' ve "Mevcut Kontrol Önlemleri" alanında hiçbir önlem seçilmemiş görünüyor.') + `\n\n`
+      + `Bu sonucu yalnızca sahada GERÇEKTEN bu seviyede kontrol varsa (örn. kapalı sistem zaten kurulu, SCBA kullanılıyor) seçin.\n\n`
+      + `Devam etmek istiyor musunuz?`;
+    if (!confirm(uyari)) return;
+  }
+  const v = id => (document.getElementById(id)?.value||'').trim() || '—';
+  const fd = s => { if(!s||s==='—') return '—'; const [y,m,d]=s.split('-'); return d+'.'+m+'.'+y; };
+  const fmt = n => (n&&n>0) ? n.toLocaleString('tr-TR',{maximumFractionDigits:3}) : '—';
+  const bant = parseInt(document.getElementById('bantSayi').textContent);
+
+  // Belge bilgileri
+  document.getElementById('pdFirma').textContent = v('bFirma');
+  document.getElementById('pdUnite').textContent = v('bUnite');
+  document.getElementById('pdProses').textContent = v('bProses');
+  document.getElementById('pdKisi').textContent = v('bKisi');
+  document.getElementById('pdUnvan').textContent = v('bUnvan');
+  document.getElementById('pdBelgeNo').textContent = v('bBelgeNo');
+  document.getElementById('pdTarih').textContent = fd(v('bTarih'));
+  document.getElementById('pdRev').textContent = fd(v('bRevTarih'));
+  document.getElementById('pdImzaAd').textContent = v('bKisi');
+  document.getElementById('pdImzaUnvan').textContent = v('bUnvan');
+
+  // Kimyasal
+  document.getElementById('pdAd').textContent = secilen.ad;
+  document.getElementById('pdCas').textContent = secilen.cas;
+  document.getElementById('pdHal').textContent = secilen.hal;
+  document.getElementById('pdGrup').textContent = 'Grup '+secilen.grup;
+  document.getElementById('pdUcuc').textContent = secilen.ucuc;
+  document.getElementById('pdKn').textContent = secilen.kn!=null ? secilen.kn+' °C' : '—';
+  document.getElementById('pdHkod').textContent = secilen.h || 'SDS gerekir';
+
+  // GHS piktogramlar
+  const aktifG = getGHS(secilen.h||'');
+  document.getElementById('pdGhs').innerHTML = aktifG.length
+    ? aktifG.map(g=>`<div class="pd-ghs-el">${g.svg.replace('width="52" height="52"','width="44" height="44"')}<div class="pd-ghs-ad">${g.id}<br>${g.tr}</div></div>`).join('')
+    : '<span style="font-size:9pt;color:#64748b">Piktogram bilgisi yok</span>';
+
+  // Kullanım koşulları
+  document.getElementById('pdKullanim').textContent = document.getElementById('sKullanim').value || '—';
+  document.getElementById('pdMaryol').textContent = document.getElementById('sMarYol').value || '—';
+  document.getElementById('pdSiklik').textContent = document.getElementById('sSiklik').value || '—';
+  document.getElementById('pdSure').textContent = document.getElementById('sSure').value || '—';
+  const sic = document.getElementById('sSicak').value;
+  document.getElementById('pdSicak').textContent = sic ? sic+' °C' : '—';
+
+  // Bant
+  const pb = document.getElementById('pdBand');
+  pb.style.background = BB[bant]; pb.style.borderColor = BD[bant];
+  const pbn = document.getElementById('pdBandN');
+  pbn.textContent = bant; pbn.style.color = BC[bant];
+  const pbl = document.getElementById('pdBandLbl');
+  pbl.textContent = BL[bant]; pbl.style.color = BC[bant];
+  document.getElementById('pdBandMeta').textContent = document.getElementById('bantMeta').textContent;
+
+  // Deri uyarı
+  document.getElementById('pdSwarn').style.display = secilen.deri ? 'block' : 'none';
+
+  // Kontrol önlemleri
+  document.getElementById('pdCtrl').textContent = document.getElementById('kontrolKutu').textContent;
+
+  // OEL
+  document.getElementById('pdOel').innerHTML = `
+    <tr><td>TWA (mg/m³)</td><td>${fmt(secilen.twaMg)}</td><td>STEL (mg/m³)</td><td>${fmt(secilen.stelMg)}</td></tr>
+    <tr><td>TWA (ppm)</td><td>${fmt(secilen.twaPpm)}</td><td>STEL (ppm)</td><td>${fmt(secilen.stelPpm)}</td></tr>`;
+
+  // Tedarikçi + SDS
+  document.getElementById('pdTedarikci').textContent = v('rTedarikci');
+  document.getElementById('pdSds').textContent = v('rSds');
+  document.getElementById('pdKisiler').textContent = v('rKisiler');
+  // Mevcut Kontroller — checkbox'lardan pill listesi
+  const mevcutLabels = {
+    mk1:'Genel havalandırma', mk2:'Yerel egzoz havalandırması (LEV)',
+    mk3:'Tam kapalı sistem/proses', mk4:'Kısmi kapalı sistem',
+    mk5:'Uzaktan kumanda/otomasyon', mk6:'Islak yöntem (toz bastırma)',
+    mk7:'Eğitim ve iş talimatları', mk8:'Düzenli bakım programı',
+    mk9:'İşaretleme/etiketleme', mk10:'Sınırlı erişim/çalışma izni',
+    mk11:'Periyodik ortam ölçümü', mk12:'Mevcut kontrol yok'
+  };
+  const mevcutChecked = Object.entries(mevcutLabels).filter(([id])=>document.getElementById(id)?.checked).map(([,l])=>l);
+  const mkNot = v('mkNot');
+  document.getElementById('pdMevcut').innerHTML = mevcutChecked.length
+    ? mevcutChecked.map(l=>`<span class="pd-kkd-pill" style="background:#0f766e">${l}</span>`).join(' ') + (mkNot!=='—' ? `<br><span style="font-size:8pt;color:#64748b">${mkNot}</span>` : '')
+    : '—';
+  document.getElementById('pdIlkYardim').textContent = v('rIlkY');
+  document.getElementById('pdDokuntu').textContent = v('rDokuntu');
+  document.getElementById('pdSaglik').textContent = v('rSaglik');
+
+  // KKD
+  const kkdLabels = {
+    k1:'El koruyucu (Eldiven)', k2:'Koruyucu gözlük', k3:'Yüz siperi',
+    k4:'Yarım yüz maskesi', k5:'Tam yüz maskesi / SCBA',
+    k6:'Koruyucu kıyafet', k7:'Koruyucu ayakkabı', k8:'KKD gerekmez'
+  };
+  const checked = Object.entries(kkdLabels).filter(([id])=>document.getElementById(id)?.checked).map(([,l])=>l);
+  document.getElementById('pdKkd').innerHTML = checked.length
+    ? checked.map(l=>`<span class="pd-kkd-pill">${l}</span>`).join('')
+    : '<span style="font-size:9pt;color:#64748b">Belirtilmemiş</span>';
+  const kkdN = v('kkdNot');
+  document.getElementById('pdKkdNot').textContent = kkdN!=='—' ? kkdN : '';
+
+  // Sonuç
+  const sonucSec = document.querySelector('input[name="sonuc"]:checked');
+  const sonucVal = sonucSec ? sonucSec.value : null;
+  const SC = {
+    'Yeterli': {icon:'✅', bg:'#f0fdf4', border:'#86efac', color:'#166534'},
+    'Şartlı Yeterli': {icon:'⚠️', bg:'#fffbeb', border:'#fde68a', color:'#854d0e'},
+    'Yetersiz': {icon:'❌', bg:'#fef2f2', border:'#fca5a5', color:'#991b1b'},
+  };
+  const sc = SC[sonucVal] || {icon:'—', bg:'#f8fafc', border:'#e2e8f0', color:'#64748b'};
+  const sb = document.getElementById('pdSonuc');
+  sb.style.background = sc.bg; sb.style.borderColor = sc.border;
+  document.getElementById('pdSonucN').textContent = sc.icon;
+  document.getElementById('pdSonucN').style.color = sc.color;
+  const sl = document.getElementById('pdSonucLbl');
+  sl.textContent = sonucVal || 'Belirtilmemiş';
+  sl.style.color = sc.color;
+
+  window.print();
+});
+</script>
+
+<!-- ══════════════ PRINT-ONLY BELGE ══════════════ -->
+<div class="pd-doc" id="pdDoc">
+  <div class="pd-hdr">
+    <div class="pd-logo">⚗ COSHH Değerlendirme Aracı
+      <small>Tehlikeli Madde Kontrol Bant Belirleme Sistemi — Türkiye</small>
+      <small style="color:#1a3a5c;font-weight:600">Tez Medikal OSGB için hazırlanan özel demo sürümüdür</small>
+    </div>
+    <div class="pd-meta">
+      Belge No: <b id="pdBelgeNo">—</b><br>
+      Değerlendirme Tarihi: <b id="pdTarih">—</b><br>
+      Gözden Geçirme: <b id="pdRev">—</b>
+    </div>
+  </div>
+
+  <div class="pd-title">Kimyasal Madde Risk Değerlendirme Formu</div>
+
+  <div class="pd-info">
+    <table>
+      <tr><td class="k">Firma / Tesis</td><td id="pdFirma">—</td><td class="k">Ünite / Lokasyon</td><td id="pdUnite">—</td></tr>
+      <tr><td class="k">Proses / İş Tanımı</td><td colspan="3" id="pdProses">—</td></tr>
+      <tr><td class="k">Değerlendiren</td><td id="pdKisi">—</td><td class="k">Unvan / OSGB</td><td id="pdUnvan">—</td></tr>
+      <tr><td class="k">Metodoloji</td><td colspan="3">COSHH Essentials (ILO/OSHC CB242E) — Yönetmelik RG 28733</td></tr>
+    </table>
+  </div>
+
+  <div class="pd-sec">Kimyasal Bilgileri</div>
+  <table class="pd-tbl">
+    <thead><tr><th>Kimyasal Adı</th><th>CAS No</th><th>Fiziksel Hal</th><th>Tehlike Grubu</th><th>Uçuculuk/Tozluluk</th><th>Kaynama Noktası</th></tr></thead>
+    <tbody><tr>
+      <td id="pdAd">—</td><td id="pdCas">—</td><td id="pdHal">—</td>
+      <td id="pdGrup">—</td><td id="pdUcuc">—</td><td id="pdKn">—</td>
+    </tr></tbody>
+  </table>
+
+  <div class="pd-sec">GHS H Kodları</div>
+  <div style="border:1px solid #e2e8f0;border-radius:4px;padding:6px 10px;font-size:9pt;margin-bottom:8px;line-height:1.6" id="pdHkod">—</div>
+
+  <div class="pd-sec">GHS Uyarı Piktogramları</div>
+  <div class="pd-ghs" id="pdGhs"></div>
+
+  <div class="pd-sec">Kullanım Koşulları</div>
+  <table class="pd-tbl">
+    <thead><tr><th>Kullanım Ölçeği</th><th>Maruziyet Yolu</th><th>Maruziyet Sıklığı</th><th>Maruziyet Süresi</th><th>İşlem Sıcaklığı</th></tr></thead>
+    <tbody><tr>
+      <td id="pdKullanim">—</td><td id="pdMaryol">—</td>
+      <td id="pdSiklik">—</td><td id="pdSure">—</td><td id="pdSicak">—</td>
+    </tr></tbody>
+  </table>
+
+  <div class="pd-sec">Kontrol Bandı Sonucu</div>
+  <div class="pd-band" id="pdBand">
+    <div class="pd-band-n" id="pdBandN">—</div>
+    <div class="pd-band-t">
+      <div class="l1">COSHH Kontrol Bandı</div>
+      <div class="l2" id="pdBandLbl">—</div>
+      <div class="l3" id="pdBandMeta">—</div>
+    </div>
+  </div>
+
+  <div class="pd-swarn" id="pdSwarn">
+    ⚠️ <b>Deri Yoluyla Emilim (Deri Notu):</b> Yönetmelik Ek-1'de "Deri" notu bulunmaktadır.
+    Madde deri ve mukoza yoluyla emilerek sistemik toksik etki gösterebilir. Cilt temasını önlemek için uygun KKD zorunludur.
+  </div>
+
+  <div class="pd-sec">Önerilen Kontrol Önlemleri</div>
+  <div class="pd-ctrl" id="pdCtrl">—</div>
+
+  <div class="pd-sec">MMSD / OEL Değerleri (Yönetmelik Ek-1)</div>
+  <table class="pd-tbl">
+    <thead><tr><th>Parametre</th><th>Değer</th><th>Parametre</th><th>Değer</th></tr></thead>
+    <tbody id="pdOel"></tbody>
+  </table>
+
+  <!-- Tedarikçi + SDS -->
+  <div class="pd-two">
+    <div class="pd-box"><div class="k">Tedarikçi</div><div class="v" id="pdTedarikci">—</div></div>
+    <div class="pd-box"><div class="k">SDS Referans No / Tarihi</div><div class="v" id="pdSds">—</div></div>
+  </div>
+
+  <!-- Risk kişiler + mevcut kontroller -->
+  <div class="pd-two">
+    <div class="pd-box"><div class="k">Risk Altındaki Kişiler / Gruplar</div><div class="v" id="pdKisiler">—</div></div>
+    <div class="pd-box"><div class="k">Mevcut Kontrol Önlemleri</div><div class="v" id="pdMevcut">—</div></div>
+  </div>
+
+  <!-- KKD -->
+  <div class="pd-sec">Kişisel Koruyucu Donanım (KKD)</div>
+  <div style="border:1px solid #e2e8f0;border-radius:4px;padding:7px 10px;margin-bottom:8px">
+    <div class="pd-kkd" id="pdKkd"></div>
+    <div style="font-size:8.5pt;color:#64748b;margin-top:4px" id="pdKkdNot"></div>
+  </div>
+
+  <!-- İlk yardım + döküntü -->
+  <div class="pd-two">
+    <div class="pd-box"><div class="k">İlk Yardım Önlemleri (SDS Bölüm 4)</div><div class="v" id="pdIlkYardim">—</div></div>
+    <div class="pd-box"><div class="k">Döküntü / Acil Durum Prosedürü (SDS Bölüm 6)</div><div class="v" id="pdDokuntu">—</div></div>
+  </div>
+
+  <!-- Sağlık gözetimi + sonuç -->
+  <div class="pd-two" style="margin-bottom:10px">
+    <div class="pd-box"><div class="k">Sağlık Gözetimi (Yönetmelik Md. 11)</div><div class="v" id="pdSaglik">—</div></div>
+    <div class="pd-sonuc" id="pdSonuc">
+      <div class="pd-sonuc-n" id="pdSonucN">—</div>
+      <div class="pd-sonuc-t">
+        <div class="l1">Değerlendirme Sonucu</div>
+        <div class="l2" id="pdSonucLbl">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pd-imza">
+    <div class="pd-imza-box">
+      <span class="t">Değerlendiren</span>
+      <span class="pd-line"></span><span class="pd-line-lbl" id="pdImzaAd">—</span>
+      <div style="font-size:8pt;color:#64748b;margin-top:3px" id="pdImzaUnvan">—</div>
+      <span class="pd-line" style="margin-top:14px"></span><span class="pd-line-lbl">İmza</span>
+      <span class="pd-line" style="margin-top:14px"></span><span class="pd-line-lbl">Tarih</span>
+    </div>
+    <div class="pd-imza-box">
+      <span class="t">Onaylayan / İşveren Temsilcisi</span>
+      <span class="pd-line"></span><span class="pd-line-lbl">Ad Soyad</span>
+      <div style="font-size:8pt;color:#64748b;margin-top:3px">Unvan</div>
+      <span class="pd-line" style="margin-top:14px"></span><span class="pd-line-lbl">İmza</span>
+      <span class="pd-line" style="margin-top:14px"></span><span class="pd-line-lbl">Tarih</span>
+    </div>
+  </div>
+
+  <div class="pd-foot">
+    Bu form COSHH Essentials metodolojisi (ILO/OSHC CB242E) esas alınarak hazırlanmıştır. •
+    6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve Kimyasal Maddelerle Çalışmalarda Sağlık ve Güvenlik Önlemleri Hakkında Yönetmelik (RG 28733) kapsamındadır. •
+    Bu belge profesyonel İSG değerlendirmesinin yerini tutmaz; yetkili İSG uzmanı tarafından onaylanması zorunludur.
+  </div>
+</div>
+
+</body>
+</html>
